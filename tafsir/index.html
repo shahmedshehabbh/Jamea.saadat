@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دروس تفسير القرآن الكريم | سماحة الشيخ أحمد الشهابي</title>
+  <meta name="description" content="فهرس سور القرآن الكريم مع دروس التفسير الصوتية لسماحة الشيخ أحمد الشهابي وملخصاتها وأهم نقاطها">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tafsir.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="shell navin">
+    <a class="brand" href="#home">
+      <div class="mark">ت</div>
+      <strong>دروس التفسير</strong>
+    </a>
+    <div class="links">
+      <a href="#home">الرئيسية</a>
+      <a href="#index">فهرس السور</a>
+      <a href="#search">الدروس</a>
+      <a href="../#speakers-page">الشيخ</a>
+      <a href="../">جامع السعادات</a>
+      <button type="button" class="link-btn" data-admin-login>دخول المشرف</button>
+    </div>
+    <a class="nav-cta" href="#search">البحث</a>
+    <button class="menu" id="menuBtn" aria-label="القائمة" aria-expanded="false" aria-controls="mobileNav">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <button class="close-menu" aria-label="إغلاق القائمة">✕</button>
+  <a href="#home">الرئيسية</a>
+  <a href="#index">فهرس السور</a>
+  <a href="#search">الدروس</a>
+  <a href="../#speakers-page">الشيخ</a>
+  <a href="../">جامع السعادات</a>
+  <button type="button" class="link-btn" data-admin-login>دخول المشرف</button>
+</div>
+
+<main>
+<!-- الرئيسية -->
+<div class="view" id="view-home" hidden>
+  <section class="hero">
+    <div class="shell hero-grid">
+      <div>
+        <h1>دروس تفسير<br><em>القرآن الكريم</em></h1>
+        <p>دروس سماحة الشيخ أحمد الشهابي الصوتية، مرتّبة على سور المصحف، وتُضاف إليها الملخصات وأهم النقاط تباعًا.</p>
+        <form class="search" data-search-form>
+          <input type="search" placeholder="ابحث باسم السورة أو موضوع الدرس" aria-label="بحث في الدروس">
+          <button type="submit">بحث</button>
+        </form>
+      </div>
+      <div class="ayah-panel">
+        <p class="ayah">﴿أَفَلَا يَتَدَبَّرُونَ الْقُرْآنَ﴾</p>
+        <p class="ayah-ref">سورة محمد، الآية ٢٤</p>
+        <dl class="ayah-stats">
+          <div><dt>درس صوتي</dt><dd id="statLessons"></dd></div>
+          <div><dt>سورة مفسَّرة</dt><dd id="statSurahs"></dd></div>
+          <div><dt>درس بملخص</dt><dd id="statSummaries"></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="shell">
+      <div class="section-head"><h2>أحدث الدروس</h2><a class="view-all" href="#search">كل الدروس ←</a></div>
+      <ol class="lesson-list" id="latestList"></ol>
+    </div>
+  </section>
+  <section class="section tint">
+    <div class="shell">
+      <div class="section-head"><h2>فهرس السور</h2><a class="view-all" href="#index">الفهرس الكامل ←</a></div>
+      <div class="surah-grid" id="homeSurahs"></div>
+    </div>
+  </section>
+</div>
+
+<!-- فهرس السور -->
+<div class="view" id="view-index" hidden>
+  <section class="section">
+    <div class="shell">
+      <div class="section-head"><div><h2>فهرس السور</h2><p id="indexCount" aria-live="polite"></p></div></div>
+      <div class="index-tools">
+        <input type="search" id="surahFilter" placeholder="اسم السورة أو رقمها" aria-label="تصفية السور">
+        <div class="filter-tags" role="group" aria-label="تصفية الفهرس">
+          <button class="filter-tag active" data-filter="all" aria-pressed="true">كل السور</button>
+          <button class="filter-tag" data-filter="ready" aria-pressed="false">لها دروس</button>
+          <button class="filter-tag" data-filter="مكية" aria-pressed="false">مكية</button>
+          <button class="filter-tag" data-filter="مدنية" aria-pressed="false">مدنية</button>
+        </div>
+      </div>
+      <div class="surah-grid" id="surahGrid"></div>
+      <a class="general-link" id="generalLink" href="#surah/0"></a>
+    </div>
+  </section>
+</div>
+
+<!-- صفحة السورة -->
+<div class="view" id="view-surah" hidden>
+  <section class="section"><div class="shell">
+    <a class="back" href="#index">→ فهرس السور</a>
+    <header class="surah-head" id="surahHead"></header>
+    <div id="surahLessons"></div>
+    <nav class="pager" id="surahPager" aria-label="التنقل بين السور"></nav>
+  </div></section>
+</div>
+
+<!-- البحث في الدروس -->
+<div class="view" id="view-search" hidden>
+  <section class="section"><div class="shell">
+    <div class="section-head"><div><h2>الدروس</h2><p id="searchCount" aria-live="polite"></p></div></div>
+    <div class="index-tools">
+      <form class="search" data-search-form><input type="search" id="searchInput" placeholder="ابحث في العناوين والملخصات والنقاط" aria-label="بحث في الدروس"><button type="submit">بحث</button></form>
+      <label class="check"><input type="checkbox" id="onlySummaries"> الدروس التي لها ملخص فقط</label>
+    </div>
+    <ol class="lesson-list" id="searchList"></ol>
+    <button type="button" class="btn-outline more" id="moreBtn">عرض المزيد</button>
+  </div></section>
+</div>
+
+<!-- صفحة الدرس -->
+<div class="view" id="view-lesson" hidden>
+  <section class="section"><div class="shell lesson-shell">
+    <a class="back" id="lessonBack" href="#index"></a>
+    <header class="surah-head"><div><h1 id="lessonTitle"></h1><p id="lessonMeta"></p></div></header>
+    <div id="lessonAudio" class="lesson-audio"></div>
+    <div class="reading-toolbar" role="group" aria-label="خيارات القراءة">
+      <button type="button" id="themeToggle" class="reading-toggle" aria-pressed="false">الوضع الداكن</button>
+      <button type="button" id="fontSizeToggle" class="reading-toggle" aria-pressed="false">تكبير الخط</button>
+      <button type="button" id="copyLink" class="reading-toggle">نسخ رابط الدرس</button>
+      <button type="button" id="printBtn" class="reading-toggle">طباعة / حفظ PDF</button>
+      <button type="button" id="editBtn" class="reading-toggle admin-only">تعديل الدرس</button>
+      <button type="button" id="hideBtn" class="reading-toggle admin-only">إخفاء الدرس</button>
+    </div>
+    <article class="detail-body" id="lessonBody"></article>
+    <nav class="pager" id="lessonPager" aria-label="التنقل بين دروس السورة"></nav>
+  </div></section>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="shell">
+    <div class="footer-row">
+      <div><strong>دروس تفسير القرآن الكريم</strong><p>سماحة الشيخ أحمد الشهابي</p></div>
+      <ul>
+        <li><a href="#index">فهرس السور</a></li>
+        <li><a href="../">شرح جامع السعادات</a></li>
+        <li><a href="https://soundcloud.com/shahmedshehab" target="_blank" rel="noopener noreferrer">الحساب على SoundCloud</a></li>
+        <li><a href="https://wa.me/97335351318" target="_blank" rel="noopener noreferrer">واتساب: 35351318</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<button class="admin-toggle" id="addBtn" title="إضافة درس" aria-label="إضافة درس">＋</button>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="loginDialog" class="login-dialog">
+  <form id="loginForm">
+    <h2>دخول المشرف</h2>
+    <div class="field"><label for="lEmail">البريد الإلكتروني</label><input type="email" id="lEmail" autocomplete="username" required></div>
+    <div class="field"><label for="lPass">كلمة المرور</label><input type="password" id="lPass" autocomplete="current-password" required></div>
+    <p class="form-error" id="loginError" role="alert"></p>
+    <div class="form-actions"><button class="btn-primary" type="submit">دخول</button><button class="btn-outline" type="button" id="loginCancel">إلغاء</button></div>
+  </form>
+</dialog>
+
+<div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <div class="admin-modal">
+    <div class="admin-modal-head"><h3 id="adminTitle"></h3><button class="close-admin" type="button" data-close-admin aria-label="إغلاق">✕</button></div>
+    <div class="admin-modal-body">
+      <form id="adminForm">
+        <div class="form-grid">
+          <div class="field form-full"><label for="fTitle">عنوان الدرس *</label><input id="fTitle" required placeholder="مثال: تفسير سورة النساء - الدرس (31)"></div>
+          <div class="field"><label for="fSurahs">السورة *</label><select id="fSurahs" multiple size="5"></select><span class="hint">للدرس الذي يشمل أكثر من سورة: Ctrl + نقر.</span></div>
+          <div class="field"><label for="fAyahs">الآيات</label><input id="fAyahs" placeholder="مثال: 1 - 5"><label for="fNo">رقم الدرس</label><input id="fNo" type="number" min="1"></div>
+          <div class="field"><label for="fDate">تاريخ الدرس</label><input id="fDate" type="date"></div>
+          <div class="field"><label for="fMin">المدة بالدقائق</label><input id="fMin" type="number" min="1"></div>
+          <div class="field form-full"><label for="fSeries">السلسلة</label><input id="fSeries" list="seriesList"><datalist id="seriesList"></datalist></div>
+          <div class="field form-full"><label for="fAudio">رابط التسجيل الصوتي (SoundCloud أو MP3) *</label><input id="fAudio" type="url" required placeholder="https://soundcloud.com/..."></div>
+          <div class="field form-full">
+            <label for="fSummary">ملخص الدرس</label>
+            <div class="format-toolbar" role="toolbar" aria-label="تنسيق الملخص">
+              <button type="button" data-format="bold"><strong>B</strong></button>
+              <button type="button" data-format="heading">عنوان</button>
+              <button type="button" data-format="list">قائمة</button>
+              <button type="button" data-format="quote">اقتباس</button>
+              <button type="button" data-format="link">رابط</button>
+              <button type="button" data-format="table">جدول</button>
+              <button type="button" data-format="auto">تنسيق تلقائي</button>
+              <button type="button" id="formatWithAI" class="ai-format-button">تحسين بالذكاء الاصطناعي</button>
+            </div>
+            <textarea id="fSummary" rows="8" dir="rtl"></textarea>
+            <span class="hint">التحسين بالذكاء الاصطناعي يرسل النص إلى Groq. راجع النتيجة قبل الحفظ.</span>
+            <div class="summary-preview-title">معاينة الملخص</div>
+            <div id="summaryPreview" class="summary-preview" dir="rtl"></div>
+          </div>
+          <div class="field form-full"><label for="fPoints">أهم النقاط (كل نقطة في سطر)</label><textarea id="fPoints" rows="5"></textarea></div>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn-primary">حفظ الدرس</button><button type="button" class="btn-outline" data-close-admin>إلغاء</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="../config.js" defer></script>
+<script src="data/surahs.js" defer></script>
+<script src="data/lessons.js" defer></script>
+<script src="editor.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
