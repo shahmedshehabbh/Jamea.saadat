@@ -586,11 +586,16 @@ img { max-width: 100%; display: block; }
 .questions-frame {
   display: block;
   width: 100%;
-  height: 520px;
+  /* Cross-origin iframe cannot auto-size: heights fit the full form (incl. gender choice,
+     success message, and the banner Google may add above Apps Script pages) without inner scroll. */
+  height: 720px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+@media (max-width: 600px) {
+  .questions-frame { height: 800px; }
 }
 .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
 .empty-state .icon { font-size: 60px; margin-bottom: 16px; }
