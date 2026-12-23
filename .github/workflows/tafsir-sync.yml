@@ -1,0 +1,45 @@
+# يضيف دروس التفسير الجديدة من SoundCloud إلى tafsir/data/lessons.js مرتين يوميًا. لا يعدّل أي ملف آخر.
+name: Tafsir SoundCloud sync
+
+on:
+  schedule:
+    - cron: '17 9,21 * * *' # 12:17 ظهرًا و12:17 ليلًا بتوقيت البحرين
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/tafsir-sync.yml
+      - tafsir/tools/sync-soundcloud.mjs
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: tafsir-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tafsir/tools/sync-soundcloud.mjs
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- tafsir/data/lessons.js && exit 0
+          node --check tafsir/data/lessons.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add new tafsir lessons from SoundCloud" -- tafsir/data/lessons.js
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # الرفع بهذا الرمز لا يشغّل نشر Pages تلقائيًا، فيُطلب هنا
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
