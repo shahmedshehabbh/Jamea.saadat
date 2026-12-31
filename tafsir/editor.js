@@ -122,6 +122,9 @@ function parseMarkdown(text) {
   // الاقتباسات >
   parsed = parsed.replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>');
 
+  // عزل العناوين والقوائم والجداول حتى يبقى النص الذي يليها داخل فقرة
+  parsed = parsed.replace(/<h3>.*?<\/h3>|<ul>.*?<\/ul>|<ol>.*?<\/ol>|<blockquote>.*?<\/blockquote>|<div class="table-wrapper".*?<\/table><\/div>/g, '\n\n$&\n\n');
+
   // تحويل الأسطر إلى فقرات
   const blocks = parsed.split(/\n\n+/);
   return blocks.map(b => {

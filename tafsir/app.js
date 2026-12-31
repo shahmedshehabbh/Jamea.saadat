@@ -3,6 +3,7 @@ const TABLE = 'tafsir_lessons';
 const THEME_KEY = 'tafsir_theme';
 const FONT_KEY = 'tafsir_font';
 const DEFAULT_SERIES = 'المحاضرات القصيرة';
+const SCROLL_KEY = 'tafsir_scroll';
 const PAGE_SIZE = 30;
 const $ = id => document.getElementById(id);
 const esc = value => escapeHtmlAttribute(value ?? '');
@@ -18,6 +19,9 @@ let editing = null;
 let currentLesson = null;
 let shown = PAGE_SIZE;
 let surahFilter = 'all';
+let currentView = '';
+let entry = '';
+let positions = {};
 
 /* ── البيانات ── */
 function prepare(list) {
@@ -187,29 +191,69 @@ function renderLesson(id) {
   document.title = `${l.title} | دروس التفسير`;
   return true;
 }
+// الآيات بين القوسين المزهّرين تُعرض بخط المصحف
+const markVerses = html => html
+  .replace(/﴿[^﴾<]*﴾/g, verse => `<span class="verse">${verse.replace(/ (?=[\u06D6-\u06DC])/g, '\u00A0')}</span>`)
+  .replace(/<\/span> (\([^()<]{3,30}: ?[\d٠-٩ ،-]+\))/g, '</span> <span class="verse-ref">$1</span>');
 function lessonHtml(l) {
-  return (l.points.length ? `<h2>أهم النقاط</h2><ul class="points-list">${l.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : '')
-    + (l.summary ? `<h2>ملخص الدرس</h2>${parseMarkdown(l.summary)}` : '');
+  return markVerses((l.points.length ? `<h2>أهم النقاط</h2><ul class="points-list">${l.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : '')
+    + (l.summary ? `<h2>ملخص الدرس</h2>${parseMarkdown(l.summary)}` : ''));
+}
+
+/* ── موضع التمرير: الرجوع يعيد الزائر إلى مكانه في القائمة ── */
+function savePosition() {
+  if (!entry) return;
+  positions[entry] = { y: window.scrollY, shown };
+  try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify(positions)); } catch { /* يبقى الموضع في الذاكرة */ }
+}
+function enterHistory() {
+  entry = history.state?.entry || '';
+  if (entry) return positions[entry];
+  entry = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  history.replaceState({ entry }, '');
+}
+function markNav(view) {
+  const target = `#${view === 'surah' || view === 'lesson' ? 'index' : view}`;
+  document.querySelectorAll('.links a, .mobile-nav a').forEach(a => {
+    const active = a.getAttribute('href') === target;
+    a.classList.toggle('active', active);
+    if (active) a.setAttribute('aria-current', view === target.slice(1) ? 'page' : 'true'); else a.removeAttribute('aria-current');
+  });
 }
 
 function route(event) {
+  if (event) savePosition();
+  const saved = !event || event.type === 'hashchange' ? enterHistory() : null;
   const [path, query = ''] = location.hash.slice(1).split('?');
   const [name, arg] = path.split('/');
   let view = ['home', 'index', 'surah', 'search', 'lesson'].includes(name) ? name : 'home';
   if (view === 'surah' && !surahByNo.has(Number(arg)) && arg !== '0') view = 'index';
   document.title = 'دروس تفسير القرآن الكريم | سماحة الشيخ أحمد الشهابي';
   if (view !== 'lesson') { currentLesson = null; $('lessonAudio').innerHTML = ''; }
+  if (view === 'index') document.title = 'فهرس السور | دروس التفسير';
+  if (view === 'search') document.title = 'الدروس | دروس التفسير';
   if (view === 'home') renderHome();
   if (view === 'index') renderIndex();
   if (view === 'surah') renderSurah(Number(arg));
   if (view === 'search') {
-    if (event) { $('searchInput').value = new URLSearchParams(query).get('q') || ''; shown = PAGE_SIZE; }
+    if (event) { $('searchInput').value = new URLSearchParams(query).get('q') || ''; shown = saved?.shown || PAGE_SIZE; }
     renderSearch();
   }
   if (view === 'lesson' && !renderLesson(Number(arg))) return;
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== `view-${view}`; });
+  $('loading').hidden = true;
+  markNav(view);
   closeMenu();
-  if (event) window.scrollTo({ top: 0, behavior: 'instant' });
+  if (event) {
+    window.scrollTo({ top: saved?.y || 0, behavior: 'instant' });
+    // قارئ الشاشة ولوحة المفاتيح يبدآن من عنوان الصفحة الجديدة
+    if (!saved && (currentView !== view || view === 'surah' || view === 'lesson')) {
+      const heading = document.querySelector(`#view-${view} h1`);
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }
+  currentView = view;
 }
 
 /* ── تفضيلات القراءة والطباعة ── */
@@ -241,7 +285,18 @@ function showToast(message, duration = 3500) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $('toast').classList.remove('show'), duration);
 }
-function closeMenu() { $('mobileNav').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false'); }
+function toggleMenu(open) {
+  $('mobileNav').classList.toggle('open', open);
+  $('menuBtn').setAttribute('aria-expanded', open);
+  document.querySelectorAll('.nav, main, .footer').forEach(el => { el.inert = open; });
+  document.body.classList.toggle('menu-open', open);
+}
+function openMenu() { toggleMenu(true); $('closeMenuBtn').focus(); }
+function closeMenu() {
+  if (!$('mobileNav').classList.contains('open')) return;
+  toggleMenu(false);
+  $('menuBtn').focus({ preventScroll: true });
+}
 
 /* ── المشرف ── */
 function isAdminAuthenticated() { return supabaseSession?.user?.app_metadata?.role === 'admin'; }
@@ -347,7 +402,8 @@ document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('clic
   document.querySelectorAll('[data-filter]').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b); });
   renderIndex();
 }));
-$('menuBtn').addEventListener('click', () => { $('mobileNav').classList.add('open'); $('menuBtn').setAttribute('aria-expanded', 'true'); });
+$('menuBtn').addEventListener('click', openMenu);
+window.matchMedia('(min-width: 801px)').addEventListener('change', closeMenu);
 $('mobileNav').addEventListener('click', closeMenu);
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
 $('themeToggle').addEventListener('click', () => {
@@ -380,7 +436,10 @@ document.querySelector('.format-toolbar').addEventListener('click', event => {
 });
 $('formatWithAI').addEventListener('click', event => improveSummaryWithAI(event.currentTarget));
 
-route();
+history.scrollRestoration = 'manual';
+try { positions = JSON.parse(sessionStorage.getItem(SCROLL_KEY)) || {}; } catch { /* لا مواضع محفوظة */ }
+window.addEventListener('pagehide', savePosition);
+route(new Event('hashchange'));
 loadDatabase().then(() => { if (databaseReady) route(); }).catch(error => {
   console.error('Failed to load tafsir lessons from Supabase:', error);
   showToast('تعذر تحميل آخر التعديلات من قاعدة البيانات. الدروس المعروضة هي النسخة المرفقة بالموقع.', 7000);

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>دروس تفسير القرآن الكريم | سماحة الشيخ أحمد الشهابي</title>
   <meta name="description" content="فهرس سور القرآن الكريم مع دروس التفسير الصوتية لسماحة الشيخ أحمد الشهابي وملخصاتها وأهم نقاطها">
+  <script>try { if (localStorage.getItem('tafsir_theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch { /* التخزين معطّل */ }</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,12 +29,12 @@
       <button type="button" class="link-btn" data-admin-login>دخول المشرف</button>
     </div>
     <a class="nav-cta" href="#search">البحث</a>
-    <button class="menu" id="menuBtn" aria-label="القائمة" aria-expanded="false" aria-controls="mobileNav">☰</button>
+    <button class="menu" id="menuBtn" aria-label="القائمة" aria-expanded="false" aria-controls="mobileNav"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </nav>
 
-<div class="mobile-nav" id="mobileNav">
-  <button class="close-menu" aria-label="إغلاق القائمة">✕</button>
+<div class="mobile-nav" id="mobileNav" role="dialog" aria-modal="true" aria-label="القائمة">
+  <button type="button" class="close-menu" id="closeMenuBtn" aria-label="إغلاق القائمة"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <a href="#home">الرئيسية</a>
   <a href="#index">فهرس السور</a>
   <a href="#search">الدروس</a>
@@ -43,6 +44,8 @@
 </div>
 
 <main>
+<p class="loading shell" id="loading" role="status">جارٍ تحميل الدروس…</p>
+<noscript><p class="loading shell">يحتاج هذا الموقع إلى تفعيل JavaScript في المتصفح.</p></noscript>
 <!-- الرئيسية -->
 <div class="view" id="view-home" hidden>
   <section class="hero">
@@ -84,7 +87,7 @@
 <div class="view" id="view-index" hidden>
   <section class="section">
     <div class="shell">
-      <div class="section-head"><div><h2>فهرس السور</h2><p id="indexCount" aria-live="polite"></p></div></div>
+      <div class="section-head"><div><h1>فهرس السور</h1><p id="indexCount" aria-live="polite"></p></div></div>
       <div class="index-tools">
         <input type="search" id="surahFilter" placeholder="اسم السورة أو رقمها" aria-label="تصفية السور">
         <div class="filter-tags" role="group" aria-label="تصفية الفهرس">
@@ -113,7 +116,7 @@
 <!-- البحث في الدروس -->
 <div class="view" id="view-search" hidden>
   <section class="section"><div class="shell">
-    <div class="section-head"><div><h2>الدروس</h2><p id="searchCount" aria-live="polite"></p></div></div>
+    <div class="section-head"><div><h1>الدروس</h1><p id="searchCount" aria-live="polite"></p></div></div>
     <div class="index-tools">
       <form class="search" data-search-form><input type="search" id="searchInput" placeholder="ابحث في العناوين والملخصات والنقاط" aria-label="بحث في الدروس"><button type="submit">بحث</button></form>
       <label class="check"><input type="checkbox" id="onlySummaries"> الدروس التي لها ملخص فقط</label>
@@ -156,7 +159,7 @@
   </div>
 </footer>
 
-<button class="admin-toggle" id="addBtn" title="إضافة درس" aria-label="إضافة درس">＋</button>
+<button class="admin-toggle" id="addBtn" title="إضافة درس" aria-label="إضافة درس"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="toast" id="toast" role="status"></div>
 
 <dialog id="loginDialog" class="login-dialog">
@@ -171,7 +174,7 @@
 
 <div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
   <div class="admin-modal">
-    <div class="admin-modal-head"><h3 id="adminTitle"></h3><button class="close-admin" type="button" data-close-admin aria-label="إغلاق">✕</button></div>
+    <div class="admin-modal-head"><h3 id="adminTitle"></h3><button class="close-admin" type="button" data-close-admin aria-label="إغلاق"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="admin-modal-body">
       <form id="adminForm">
         <div class="form-grid">
@@ -210,7 +213,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="../config.js" defer></script>
 <script src="data/surahs.js" defer></script>
-<script src="data/lessons.js" defer></script>
+<script src="data/lessons.js" defer onerror="document.getElementById('loading').textContent = 'تعذر تحميل الدروس. تحقق من الاتصال ثم أعد تحميل الصفحة.'"></script>
 <script src="editor.js" defer></script>
 <script src="app.js" defer></script>
 </body>

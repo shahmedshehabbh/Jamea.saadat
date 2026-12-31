@@ -9,6 +9,27 @@
 .section-head h2 { margin: 0; }
 .section-head p { margin: 4px 0 0; }
 
+/* تباين النص الثانوي وزر البحث وفق حد القراءة 4.5:1 */
+:root { --muted: #5a6862; }
+:root[data-theme="dark"] { --muted: #aab9b1; color-scheme: dark; }
+.search input::placeholder, .index-tools > input::placeholder { color: var(--muted); }
+.search button { color: #17312b; }
+.search button:hover { background: #d3ad69; }
+:root[data-theme="dark"] .search button:hover { background: #e0c084; }
+
+.icon { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.menu, .mobile-nav .close-menu { width: 44px; height: 44px; padding: 0; place-items: center; }
+.mobile-nav .close-menu { display: grid; top: 14px; left: 14px; }
+.mobile-nav.open { transition: opacity .32s ease, transform .32s ease, visibility 0s; }
+.mobile-nav a.active { color: #f0ce86; }
+.menu-open { overflow: hidden; }
+.links a.active { color: var(--green); }
+:root[data-theme="dark"] .links a.active { color: var(--green-2); }
+.section-head h1 { font: 700 29px/1.5 Cairo, sans-serif; margin: 0; }
+h1[tabindex="-1"]:focus { outline: 0; }
+main { min-height: 62vh; }
+.loading { padding: 90px 0; text-align: center; color: var(--muted); }
+
 /* لوحة الآية */
 .ayah-panel { background: var(--green); color: #fff; border-radius: 18px 130px 18px 18px; padding: 62px 38px 30px; text-align: center; box-shadow: 0 20px 34px rgba(17,47,38,.16); }
 .hero .ayah { max-width: none; margin: 0; color: #f0ce86; font: 700 clamp(29px, 3.6vw, 44px)/1.8 Amiri, serif; animation: none; }
@@ -57,16 +78,23 @@ a.surah:hover { border-color: var(--gold); background: var(--cream); }
 .has-summary { padding: 3px 11px; border-radius: 20px; background: var(--mint); color: var(--green-2); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .more { display: block; margin: 24px auto 0; min-height: 46px; }
 :root[data-theme="dark"] .btn-outline { color: var(--green-2); }
-.lesson-shell { max-width: 880px; }
+.lesson-shell { max-width: 800px; }
 .lesson-audio { margin-bottom: 20px; }
 .lesson-audio iframe { display: block; width: 100%; height: 166px; border: 0; border-radius: var(--radius); background: var(--mint); }
 .lesson-audio audio { width: 100%; }
 .lesson-audio a { display: inline-block; margin-top: 8px; color: var(--green-2); font-size: 13px; font-weight: 700; text-decoration: underline; }
 .lesson-shell .detail-body { padding: 0; }
 .lesson-shell .detail-body h2 { margin: 26px 0 14px; font-size: 24px; }
-.lesson-shell .detail-body p, .lesson-shell .detail-body ul, .lesson-shell .detail-body .points-list li { font-size: 16px; }
+.lesson-shell .detail-body p, .lesson-shell .detail-body ul, .lesson-shell .detail-body .points-list li, .lesson-shell .detail-body ol { font-size: 17px; }
+.lesson-shell .detail-body blockquote { font-size: 17px; font-style: normal; }
+.lesson-shell .detail-table { font-size: 15px; }
+.lesson-shell .points-list li::before { line-height: inherit; }
+.verse { color: var(--green); font: 700 1.24em/1.9 Amiri, serif; }
+.verse-ref { white-space: nowrap; }
+:root[data-theme="dark"] .verse { color: #f0ce86; }
 .lesson-shell .detail-body a { color: var(--green-2); text-decoration: underline; }
-.large-text .detail-body p, .large-text .detail-body ul, .large-text .detail-body ol, .large-text .detail-body .points-list li { font-size: 20px; }
+.large-text .detail-body p, .large-text .detail-body ul, .large-text .detail-body ol, .large-text .detail-body .points-list li, .large-text .detail-body blockquote { font-size: 21px; }
+.large-text .detail-table { font-size: 18px; }
 .no-summary { padding: 24px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); }
 .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 34px; }
 .pager a { padding: 12px 17px; border: 1px solid var(--line); border-radius: var(--radius); font-weight: 700; }
@@ -92,12 +120,16 @@ a.surah:hover { border-color: var(--gold); background: var(--cream); }
 @media (max-width: 800px) {
   .hero h1 { margin-top: 0; }
   .ayah-panel { margin-top: 32px; padding: 40px 20px 24px; border-radius: 18px 80px 18px 18px; }
+  .menu { display: grid; }
+  .navin { gap: 12px; }
+  .brand { white-space: nowrap; }
   .section { padding: 36px 0; }
   .surah-head { padding: 24px 22px; }
 }
 @media (max-width: 560px) {
   .surah-grid { grid-template-columns: 1fr; }
   .lesson-row { flex-wrap: wrap; gap: 8px 13px; }
+  .lesson-row > span:nth-child(2) { flex: 1 1 calc(100% - 53px); }
   .has-summary { margin-inline-start: 53px; }
 }
 
